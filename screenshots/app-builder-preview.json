@@ -1,0 +1,38 @@
+{
+  "url": "http://127.0.0.1:8080/",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "CHANTÓN",
+      "hasCanvas": false,
+      "bodyTextLen": 304,
+      "bodyTextHash": "bb812bd6c4e1702523116e2ff96bec6c7cf056b0b8097015b9dc37736fd9860a",
+      "bodyTextPrefix": "JUEGO DE PALABRAS CHANTÓN Piensa rápido. Escribe primero. ¡Párem",
+      "horizontalOverflow": false,
+      "consoleErrors": [
+        "A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.\n- Date formatting in a user's locale which doesn't match the server.\n- External changing data without sending a snapshot of it along with the HTML.\n- Invalid HTML tag nesting.\n\nIt can also happen if the client has a browser extension installed which messes with the HTML before React loaded.\n\n%s%s https://react.dev/link/hydration-mismatch \n\n  ...\n    <MatchImpl routeId=\"/\">\n      <MatchView router={{...}} match={{id:\"//\",ssr:true, ...}}>\n        <CatchBoundary getResetKey={function getResetKey} errorComponent={function AppErrorComponent} ...>\n          <MatchInnerImpl match={{id:\"//\",ssr:true, ...}}>\n            <Lazy>\n              <HomeScreen>\n                <Shell>\n                  <div className=\"relative m...\">\n                    <div className=\"relative m...\">\n                      <div className=\"rise flex ...\">\n                        <p>\n                        <div>\n                        <p>\n                        <ul>\n                        <form onSubmit={function onCreate} className=\"raise spac...\">\n                          <Field id=\"player-name\" label=\"Tu nombre\" name=\"nickname\" autoComplete=\"nickname\" ...>\n                            <label className=\"block\" htmlFor=\"player-name\">\n                              <span>\n                              <input\n                                id=\"player-name\"\n                                className=\"w-full rounded-2xl border-2 border-ink bg-cream px-4 py-3 text-lg font-semi...\"\n                                name=\"nickname\"\n                                autoComplete=\"nickname\"\n                                enterKeyHint=\"go\"\n                                maxLength={20}\n                                placeholder=\"Como te dicen\"\n                                value=\"\"\n                                onChange={function onChange}\n-                               style={{caret-color:\"transparent\"}}\n                              >\n                          <Banner>\n                          <Button>\n                          <div className=\"flex items...\">\n                            <div className=\"min-w-0 fl...\">\n                              <Field label=\"Código\" name=\"code\" autoCapitalize=\"characters\" autoCorrect=\"off\" ...>\n                                <label className=\"block\" htmlFor=\"code\">\n                                  <span>\n                                  <input\n                                    id=\"code\"\n                                    className=\"w-full rounded-2xl border-2 border-ink bg-cream px-4 py-3 text-lg font-...\"\n                                    name=\"code\"\n                                    autoCapitalize=\"characters\"\n                                    autoCorrect=\"off\"\n                                    spellCheck={false}\n                                    maxLength={4}\n                                    placeholder=\"AB3K\"\n                                    value=\"\"\n                                    onChange={function onChange}\n                                    enterKeyHint=\"go\"\n-                                   style={{caret-color:\"transparent\"}}\n                                  >\n                            ...\n                        ...\n"
+      ],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "CHANTÓN",
+      "hasCanvas": false,
+      "bodyTextLen": 304,
+      "bodyTextHash": "bb812bd6c4e1702523116e2ff96bec6c7cf056b0b8097015b9dc37736fd9860a",
+      "bodyTextPrefix": "JUEGO DE PALABRAS CHANTÓN Piensa rápido. Escribe primero. ¡Párem",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "/workspace/screenshots/app-builder-preview.json"
+}

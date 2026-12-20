@@ -1,0 +1,117 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #f4efe6;
+  --color-cream: #fffaf3;
+  --color-ink: #1c1410;
+  --color-coral: #d63a2f;
+  --color-amber: #f0b429;
+  --color-teal: #0e7c72;
+  --font-display: "Lilita One", system-ui, sans-serif;
+  --font-sans: "Outfit", system-ui, sans-serif;
+}
+
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  html,
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+  }
+
+  button,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
+  ::selection {
+    background: var(--color-amber);
+    color: var(--color-ink);
+  }
+}
+
+.raise {
+  box-shadow: 4px 4px 0 0 var(--color-ink);
+}
+
+.raise-sm {
+  box-shadow: 2px 2px 0 0 var(--color-ink);
+}
+
+.press {
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.press:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 0 var(--color-ink);
+}
+
+.press:focus-visible {
+  outline: 3px solid var(--color-teal);
+  outline-offset: 2px;
+}
+
+.rise {
+  animation: rise 360ms ease-out both;
+}
+
+.pop {
+  animation: pop 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.confetti-bit {
+  position: absolute;
+  top: -12px;
+  width: 10px;
+  height: 14px;
+  animation: confetti 1600ms ease-in forwards;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.86) rotate(-8deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(-6deg);
+  }
+}
+
+@keyframes confetti {
+  to {
+    transform: translateY(105vh) rotate(220deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise,
+  .pop,
+  .confetti-bit {
+    animation: none !important;
+  }
+
+  .confetti-bit {
+    display: none;
+  }
+}

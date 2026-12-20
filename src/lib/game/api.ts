@@ -11,12 +11,22 @@ import {
   voteSchema,
 } from "./schema";
 
+function roomError(error: unknown): string {
+  const raw = error instanceof Error ? error.message : "";
+  const safe = raw
+    .replace(/postgres(?:ql)?:\/\/\S+/gi, "[db]")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 160);
+  return safe ? `La sala no respondió. ${safe}` : "La sala no respondió. Intenta de nuevo.";
+}
+
 async function run<T>(fn: () => Promise<T>): Promise<T | Result> {
   try {
     return await fn();
   } catch (error) {
     console.error("[chanton]", error);
-    return { ok: false, error: "La sala no respondió. Intenta de nuevo." };
+    return { ok: false, error: roomError(error) };
   }
 }
 

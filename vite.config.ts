@@ -1,5 +1,5 @@
 import { readdirSync } from "node:fs";
-import { copyFile, readdir } from "node:fs/promises";
+import { copyFile, readFile, readdir, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -162,10 +162,26 @@ async function copyPgliteAssets(outputDir: string): Promise<void> {
     for (const file of PGLITE_ASSETS) {
       await copyFile(join(distDir, file), join(dir, file));
     }
+    await capPgliteMemory(bundle);
   }
   if (bundles.length === 0) {
     throw new Error("[pglite] production bundle not found; database files were not copied");
   }
+}
+
+/**
+ * PGLite asks for a 2 GiB WebAssembly memory cap. Node reserves that maximum,
+ * and a Vercel function rejects it, so every room create throws before SQL.
+ * 8192 pages is 512 MiB, still above PGLite's 128 MiB initial heap.
+ */
+async function capPgliteMemory(bundlePath: string): Promise<void> {
+  const source = await readFile(bundlePath, "utf8");
+  const needle = "maximum: 32768";
+  const count = source.split(needle).length - 1;
+  if (count !== 3) {
+    throw new Error(`[pglite] expected 3 wasm memory caps, found ${count}`);
+  }
+  await writeFile(bundlePath, source.replaceAll(needle, "maximum: 8192"));
 }
 
 async function findFiles(dir: string, match: (name: string) => boolean): Promise<string[]> {

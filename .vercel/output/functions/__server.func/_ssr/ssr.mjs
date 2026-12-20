@@ -103,7 +103,7 @@ var HEADERS = { TSS_SHELL: "X-TSS_SHELL" };
 * the dev styles URL for route-scoped CSS collection.
 */
 async function getStartManifest(matchedRoutes) {
-	const { tsrStartManifest } = await import("../_tanstack-start-manifest_v-BHc_lxag.mjs");
+	const { tsrStartManifest } = await import("../_tanstack-start-manifest_v-DJI14UnC.mjs");
 	const startManifest = tsrStartManifest();
 	let routes = startManifest.routes;
 	routes[rootRouteId];
@@ -125,47 +125,47 @@ async function getStartManifest(matchedRoutes) {
 var manifest = {
 	"41ecb9d295db92461391c984e24e51e1245250f7968fa5cae9873a728a05baf8": {
 		functionName: "syncRoom_createServerFn_handler",
-		importer: () => import("./api-C-SA3v0x.mjs")
+		importer: () => import("./api-pZeVdatJ.mjs")
 	},
 	"7883a392ab0dedee7d3295cdc714b407edf3d9f7a61bf1753a43ca217c2331a0": {
 		functionName: "saveSettings_createServerFn_handler",
-		importer: () => import("./api-C-SA3v0x.mjs")
+		importer: () => import("./api-pZeVdatJ.mjs")
 	},
 	"7d0ad78dd585f29435c299904701c6c838b407dbc735e415c46ffe3901ab83d9": {
 		functionName: "nextRound_createServerFn_handler",
-		importer: () => import("./api-C-SA3v0x.mjs")
+		importer: () => import("./api-pZeVdatJ.mjs")
 	},
 	"88ad736856ff141340e83bbbe379ae25d0e920b23a86b8b673b55b1db0b09401": {
 		functionName: "castVote_createServerFn_handler",
-		importer: () => import("./api-C-SA3v0x.mjs")
+		importer: () => import("./api-pZeVdatJ.mjs")
 	},
 	"98c86aaeeed087c03ada4fb5a01da46a72bb3582a473ef0bf678a432d76167d9": {
 		functionName: "createRoom_createServerFn_handler",
-		importer: () => import("./api-C-SA3v0x.mjs")
+		importer: () => import("./api-pZeVdatJ.mjs")
 	},
 	"9c6107b16aa92a71aff427c16d55dc7b62b4ef9c401dcaab74aecca5618dd9e1": {
 		functionName: "setOverride_createServerFn_handler",
-		importer: () => import("./api-C-SA3v0x.mjs")
+		importer: () => import("./api-pZeVdatJ.mjs")
 	},
 	"a3b039e599b68e411fdca1fbe510c16f43f3bd17b4bb8fb0d1eaf1f9852a03e3": {
 		functionName: "startGame_createServerFn_handler",
-		importer: () => import("./api-C-SA3v0x.mjs")
+		importer: () => import("./api-pZeVdatJ.mjs")
 	},
 	"b2c048c9799561630a86126e0945a259ce7829f127e8b87d8f279c690a968ecb": {
 		functionName: "closeRound_createServerFn_handler",
-		importer: () => import("./api-C-SA3v0x.mjs")
+		importer: () => import("./api-pZeVdatJ.mjs")
 	},
 	"c004b72d71956fc84233a09f081aca9ee51168bd9e9f71a8e8ce0c5f5350130a": {
 		functionName: "saveAnswers_createServerFn_handler",
-		importer: () => import("./api-C-SA3v0x.mjs")
+		importer: () => import("./api-pZeVdatJ.mjs")
 	},
 	"c192c10d045dd7a905a23e58f18cdd2fa0b980dc6a857f958796b87b87126dca": {
 		functionName: "replayGame_createServerFn_handler",
-		importer: () => import("./api-C-SA3v0x.mjs")
+		importer: () => import("./api-pZeVdatJ.mjs")
 	},
 	"ca837567bc531a86f5514da1ad9a24ddce86905ef15f6d2c622710879ac9256b": {
 		functionName: "stopRound_createServerFn_handler",
-		importer: () => import("./api-C-SA3v0x.mjs")
+		importer: () => import("./api-pZeVdatJ.mjs")
 	}
 };
 async function getServerFnById(id, access) {

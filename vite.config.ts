@@ -1,5 +1,5 @@
 import { readdirSync } from "node:fs";
-import { copyFile, readFile, readdir, writeFile } from "node:fs/promises";
+import { copyFile, readFile, readdir, stat, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -148,25 +148,46 @@ function authPopupPlugin(): Plugin {
 const PGLITE_ASSETS = ["pglite.data", "pglite.wasm", "initdb.wasm"] as const;
 
 /**
- * Nitro bundles `@electric-sql/pglite` into one file and rewrites
- * `import.meta.url`, so `new URL("./pglite.data", import.meta.url)` looks
- * beside that bundle. The data and wasm files are not JS and are otherwise
- * left behind, which makes every room create fail in the production server.
+ * Nitro bundles `@electric-sql/pglite` into `_libs/*.mjs` and rewrites
+ * `import.meta.url`. On Vercel that file is `/var/task/_libs/electric-sql__pglite.mjs`,
+ * and PGLite then opens `pglite.data`, `pglite.wasm`, and `initdb.wasm` beside it.
+ * Those files are not JavaScript, so the bundler leaves them out of the function.
+ * Match the bundle by that lookup, not by filename: a renamed chunk must still
+ * receive the files or room creation fails with ENOENT.
  */
 async function copyPgliteAssets(outputDir: string): Promise<void> {
   const require = createRequire(fileURLToPath(import.meta.url));
   const distDir = dirname(require.resolve("@electric-sql/pglite"));
-  const bundles = await findFiles(outputDir, (name) => name.includes("pglite") && name.endsWith(".mjs"));
+  const bundles = await findPgliteBundles(outputDir);
+  if (bundles.length === 0) {
+    throw new Error("[pglite] production bundle not found; database files were not copied");
+  }
   for (const bundle of bundles) {
     const dir = dirname(bundle);
     for (const file of PGLITE_ASSETS) {
       await copyFile(join(distDir, file), join(dir, file));
     }
     await capPgliteMemory(bundle);
+    for (const file of PGLITE_ASSETS) {
+      const target = join(dir, file);
+      const info = await stat(target);
+      if (info.size < 1024) {
+        throw new Error(`[pglite] ${target} was not copied into the server function`);
+      }
+    }
   }
-  if (bundles.length === 0) {
-    throw new Error("[pglite] production bundle not found; database files were not copied");
+}
+
+async function findPgliteBundles(outputDir: string): Promise<string[]> {
+  const files = await findFiles(outputDir, (name) => name.endsWith(".mjs"));
+  const bundles: string[] = [];
+  for (const file of files) {
+    const source = await readFile(file, "utf8");
+    if (source.includes("./pglite.data") || source.includes('"pglite.data"')) {
+      bundles.push(file);
+    }
   }
+  return bundles;
 }
 
 /**
@@ -229,6 +250,9 @@ export default defineConfig(({ command, isPreview }) => ({
       ? [
           nitro({
             preset: "vercel",
+            // This machine's Node is newer than the production function.
+            // Leave the runtime on the version the live deploy already uses.
+            vercel: { functions: { runtime: "nodejs22.x" } },
             // Auto-registers server/middleware/* (the PWA install page +
             // manifest + head-tag middleware). Nitro v3 defaults serverDir to
             // false, so removing this silently unwires /?install=1 on deploys.

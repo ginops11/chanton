@@ -1,6 +1,6 @@
 import { n as TSS_SERVER_FUNCTION, t as createServerFn } from "./ssr.mjs";
 import { a as object, c as union, i as number, n as array, o as record, r as literal, s as string, t as _enum } from "../_libs/zod.mjs";
-//#region node_modules/.nitro/vite/services/ssr/assets/api-C-SA3v0x.js
+//#region node_modules/.nitro/vite/services/ssr/assets/api-pZeVdatJ.js
 var createServerRpc = (serverFnMeta, splitImportFn) => {
 	const url = "/_serverFn/" + serverFnMeta.id;
 	return Object.assign(splitImportFn, {
@@ -73,6 +73,9 @@ var hostSchema = object({
 	code: roomCode,
 	playerId
 });
+function roomError(error) {
+	return `La sala no respondió. ${`${error instanceof Error ? error.name : typeof error}: ${error instanceof Error ? error.message : String(error)}`.replace(/postgres(?:ql)?:\/\/\S+/gi, "[db]").replace(/\s+/g, " ").trim().slice(0, 180)}`;
+}
 async function run(fn) {
 	try {
 		return await fn();
@@ -80,7 +83,7 @@ async function run(fn) {
 		console.error("[chanton]", error);
 		return {
 			ok: false,
-			error: "La sala no respondió. Intenta de nuevo."
+			error: roomError(error)
 		};
 	}
 }

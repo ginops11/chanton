@@ -811,7 +811,7 @@ var Dr = (() => {
 			var INITIAL_MEMORY = Module.INITIAL_MEMORY || 67108864;
 			wasmMemory = new WebAssembly.Memory({
 				initial: INITIAL_MEMORY / 65536,
-				maximum: 32768
+				maximum: 8192
 			});
 		}
 		updateMemoryViews();
@@ -9661,7 +9661,7 @@ var ht = (() => {
 			var INITIAL_MEMORY = Module.INITIAL_MEMORY || 134217728;
 			wasmMemory = new WebAssembly.Memory({
 				initial: INITIAL_MEMORY / 65536,
-				maximum: 32768
+				maximum: 8192
 			});
 		}
 		updateMemoryViews();
@@ -14751,7 +14751,7 @@ H = /* @__PURE__ */ new WeakMap(), oe = /* @__PURE__ */ new WeakMap(), _e = /* @
 	});
 	let d = new WebAssembly.Memory({
 		initial: r.initialMemory ? r.initialMemory / 65536 : 2048,
-		maximum: 32768
+		maximum: 8192
 	}), p = {
 		thisProgram: wt$2,
 		PGLITE_ENV: {},

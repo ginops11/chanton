@@ -1,5 +1,8 @@
 import { readdirSync } from "node:fs";
-import { join } from "node:path";
+import { copyFile, readdir } from "node:fs/promises";
+import { createRequire } from "node:module";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import type { Plugin } from "vite";
 import { defineConfig } from "vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
@@ -142,6 +145,45 @@ function authPopupPlugin(): Plugin {
   };
 }
 
+const PGLITE_ASSETS = ["pglite.data", "pglite.wasm", "initdb.wasm"] as const;
+
+/**
+ * Nitro bundles `@electric-sql/pglite` into one file and rewrites
+ * `import.meta.url`, so `new URL("./pglite.data", import.meta.url)` looks
+ * beside that bundle. The data and wasm files are not JS and are otherwise
+ * left behind, which makes every room create fail in the production server.
+ */
+async function copyPgliteAssets(outputDir: string): Promise<void> {
+  const require = createRequire(fileURLToPath(import.meta.url));
+  const distDir = dirname(require.resolve("@electric-sql/pglite"));
+  const bundles = await findFiles(outputDir, (name) => name.includes("pglite") && name.endsWith(".mjs"));
+  for (const bundle of bundles) {
+    const dir = dirname(bundle);
+    for (const file of PGLITE_ASSETS) {
+      await copyFile(join(distDir, file), join(dir, file));
+    }
+  }
+  if (bundles.length === 0) {
+    console.warn("[pglite] production bundle not found; database files were not copied");
+  }
+}
+
+async function findFiles(dir: string, match: (name: string) => boolean): Promise<string[]> {
+  const found: string[] = [];
+  let entries;
+  try {
+    entries = await readdir(dir, { withFileTypes: true });
+  } catch {
+    return found;
+  }
+  for (const entry of entries) {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) found.push(...(await findFiles(path, match)));
+    else if (match(entry.name)) found.push(path);
+  }
+  return found;
+}
+
 // `0.0.0.0:8080` is the live-preview contract — don't change host/port.
 // The dev server starts once `src/router.tsx` and `src/routes/` exist — see
 // AGENTS.md § "First scaffold".
@@ -175,6 +217,11 @@ export default defineConfig(({ command, isPreview }) => ({
             // manifest + head-tag middleware). Nitro v3 defaults serverDir to
             // false, so removing this silently unwires /?install=1 on deploys.
             serverDir: "./server",
+            hooks: {
+              async compiled(compiled) {
+                await copyPgliteAssets(compiled.options.output.dir);
+              },
+            },
           }),
         ]
       : []),

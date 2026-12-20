@@ -12,13 +12,14 @@ import {
 } from "./schema";
 
 function roomError(error: unknown): string {
-  const raw = error instanceof Error ? error.message : "";
-  const safe = raw
+  const name = error instanceof Error ? error.name : typeof error;
+  const message = error instanceof Error ? error.message : String(error);
+  const safe = `${name}: ${message}`
     .replace(/postgres(?:ql)?:\/\/\S+/gi, "[db]")
     .replace(/\s+/g, " ")
     .trim()
-    .slice(0, 160);
-  return safe ? `La sala no respondió. ${safe}` : "La sala no respondió. Intenta de nuevo.";
+    .slice(0, 180);
+  return `La sala no respondió. ${safe}`;
 }
 
 async function run<T>(fn: () => Promise<T>): Promise<T | Result> {

@@ -164,7 +164,7 @@ async function copyPgliteAssets(outputDir: string): Promise<void> {
     }
   }
   if (bundles.length === 0) {
-    console.warn("[pglite] production bundle not found; database files were not copied");
+    throw new Error("[pglite] production bundle not found; database files were not copied");
   }
 }
 
@@ -217,11 +217,19 @@ export default defineConfig(({ command, isPreview }) => ({
             // manifest + head-tag middleware). Nitro v3 defaults serverDir to
             // false, so removing this silently unwires /?install=1 on deploys.
             serverDir: "./server",
-            hooks: {
-              async compiled(compiled) {
-                await copyPgliteAssets(compiled.options.output.dir);
+            // A `hooks.compiled` here replaces the Vercel preset hook (defu
+            // keeps the override function), so the Build Output config is never
+            // written and Vercel keeps serving the previous deployment. A
+            // module appends after that preset hook.
+            modules: [
+              {
+                setup(nitro) {
+                  nitro.hooks.hook("compiled", async () => {
+                    await copyPgliteAssets(nitro.options.output.dir);
+                  });
+                },
               },
-            },
+            ],
           }),
         ]
       : []),

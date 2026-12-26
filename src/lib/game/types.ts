@@ -16,6 +16,8 @@ export interface PlayerView {
   id: string;
   name: string;
   color: number;
+  /** Avatar id from the catalog; always a valid id (fallback for legacy players). */
+  avatar: string;
   score: number;
   connected: boolean;
   isHost: boolean;

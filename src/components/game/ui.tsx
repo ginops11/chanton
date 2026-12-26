@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowLeft, Crown, Volume2, VolumeX } from "lucide-react";
 import { useEffect, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { isMuted, subscribeMute, toggleMuted, unlockAudio } from "@/lib/game/audio";
+import { resolveAvatar } from "@/lib/game/avatars";
 
 const CHIPS = [
   "bg-coral text-cream",
@@ -133,14 +134,44 @@ export function Banner({ text }: { text: string }) {
   );
 }
 
-export function Avatar({ name, color, host = false }: { name: string; color: number; host?: boolean }) {
+const AVATAR_SIZES = {
+  sm: "size-9",
+  md: "size-11",
+  lg: "size-16",
+} as const;
+
+/**
+ * A player's avatar picture in the usual ink-bordered circle, with the host
+ * crown. Players without a valid avatar (from before avatars existed) get a
+ * deterministic one based on their id, so they always render cleanly.
+ */
+export function Avatar({
+  name,
+  avatar,
+  playerId,
+  host = false,
+  size = "md",
+}: {
+  name: string;
+  avatar?: string | null;
+  playerId?: string;
+  color?: number;
+  host?: boolean;
+  size?: keyof typeof AVATAR_SIZES;
+}) {
+  const def = resolveAvatar(avatar, playerId || name);
   return (
     <span className="relative shrink-0">
-      <span
-        className={`grid size-11 place-items-center rounded-full border-2 border-ink font-display text-lg ${chipClass(color)}`}
-      >
-        {initial(name)}
-      </span>
+      <img
+        src={def.src}
+        alt={`Avatar de ${name}: ${def.name}`}
+        width={512}
+        height={512}
+        decoding="async"
+        draggable={false}
+        className={`${AVATAR_SIZES[size]} rounded-full border-2 border-ink object-cover`}
+        style={{ backgroundColor: def.bg }}
+      />
       {host ? (
         <Crown className="absolute -top-1 -right-1 size-4 fill-amber text-ink" aria-label="Anfitrión" />
       ) : null}

@@ -1,5 +1,8 @@
+import { getRandomAvatarId, isValidAvatarId } from "./avatars";
+
 const ID_KEY = "chanton-player";
 const NAME_KEY = "chanton-name";
+const AVATAR_KEY = "chanton-avatar";
 const memory = new Map<string, string>();
 
 function readStored(key: string): string | null {
@@ -34,4 +37,20 @@ export function getStoredName(): string {
 
 export function storeName(name: string): void {
   writeStored(NAME_KEY, name);
+}
+
+/**
+ * The avatar this browser last chose. The first time (nothing saved yet) a
+ * random one is picked and remembered, so creating or joining is effortless.
+ */
+export function getStoredAvatar(): string {
+  const existing = readStored(AVATAR_KEY);
+  if (isValidAvatarId(existing)) return existing;
+  const picked = getRandomAvatarId();
+  writeStored(AVATAR_KEY, picked);
+  return picked;
+}
+
+export function storeAvatar(avatar: string): void {
+  if (isValidAvatarId(avatar)) writeStored(AVATAR_KEY, avatar);
 }

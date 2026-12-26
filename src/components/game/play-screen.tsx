@@ -71,7 +71,7 @@ export function PlayScreen({
       <ul className="mt-2 mb-4 flex gap-2 overflow-x-auto pb-1">
         {snap.players.map((player) => (
           <li key={player.id} className="flex shrink-0 items-center gap-2">
-            <Avatar name={player.name} color={player.color} host={player.isHost} />
+            <Avatar name={player.name} avatar={player.avatar} playerId={player.id} host={player.isHost} />
             <span className="max-w-24 truncate text-sm font-semibold">
               {player.id === snap.youId
                 ? filled === categories.length

@@ -120,7 +120,7 @@ export function LobbyScreen({
               key={player.id}
               className="raise-sm flex items-center gap-3 rounded-2xl border-2 border-ink bg-cream px-3 py-2"
             >
-              <Avatar name={player.name} color={player.color} host={player.isHost} />
+              <Avatar name={player.name} avatar={player.avatar} playerId={player.id} host={player.isHost} />
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold">
                   {player.name}

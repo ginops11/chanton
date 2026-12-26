@@ -20,15 +20,21 @@ export const settingsSchema = z.object({
   excludedLetters: z.array(z.string().min(1).max(2)).max(27),
 });
 
+// Kept loose on purpose: an unknown or malformed avatar must not block joining.
+// The engine keeps it only if it is one of the catalog ids.
+const avatarChoice = z.string().max(40).optional().catch(undefined);
+
 export const syncSchema = z.object({
   code: roomCode,
   playerId,
   name: z.string().max(24).optional(),
+  avatar: avatarChoice,
 });
 
 export const createSchema = z.object({
   playerId,
   name: z.string().min(1).max(24),
+  avatar: avatarChoice,
 });
 
 export const settingsInput = z.object({

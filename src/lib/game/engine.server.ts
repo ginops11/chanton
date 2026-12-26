@@ -121,30 +121,6 @@ async function expireTimer(sql: Sql, code: string): Promise<void> {
   );
 }
 
-async function transferHost(sql: Sql, code: string): Promise<void> {
-  await sql.query(
-    `update rooms r
-        set host_id = nxt.id,
-            revision = r.revision + 1
-       from (
-         select id from players
-          where room_code = $1
-            and last_seen > now() - make_interval(secs => $2)
-          order by joined_at asc
-          limit 1
-       ) nxt
-      where r.code = $1
-        and r.host_id <> nxt.id
-        and not exists (
-          select 1 from players h
-           where h.room_code = r.code
-             and h.id = r.host_id
-             and h.last_seen > now() - make_interval(secs => $2)
-        )`,
-    [code, STALE_SECS],
-  );
-}
-
 async function loadSnapshot(sql: Sql, code: string, youId: string): Promise<Snapshot | null> {
   const room = await readRoom(sql, code);
   if (!room) return null;
@@ -380,7 +356,8 @@ export async function syncRoom(input: { code: string; playerId: string; name?: s
     ]);
   }
   await expireTimer(sql, input.code);
-  await transferHost(sql, input.code);
+  // The organizer (host_id) is whoever created the room and never changes,
+  // even if they disconnect, reload or go stale. No host hand-off here.
   return okSnap(sql, input.code, input.playerId);
 }
 

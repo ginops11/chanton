@@ -12,10 +12,11 @@ import {
   syncRoom,
 } from "@/lib/game/api";
 import { resetTicks, sfxGo, sfxStop, sfxWin, unlockAudio } from "@/lib/game/audio";
-import { getPlayerId, getStoredName, storeName } from "@/lib/game/identity";
+import { getPlayerId, getStoredAvatar, getStoredName, storeAvatar, storeName } from "@/lib/game/identity";
 import { cleanName } from "@/lib/game/rules";
 import type { Result, Settings, Snapshot, Vote } from "@/lib/game/types";
 import { NEED_NAME } from "@/lib/game/types";
+import { AvatarPicker } from "./avatar-picker";
 import { LobbyScreen } from "./lobby-screen";
 import { PlayScreen } from "./play-screen";
 import { ResultsScreen } from "./results-screen";
@@ -29,6 +30,7 @@ export function RoomApp({ code: rawCode }: { code: string }) {
   const [playerId, setPlayerId] = useState("");
   const [name, setName] = useState("");
   const [draftName, setDraftName] = useState("");
+  const [avatar, setAvatar] = useState("");
   const [snap, setSnap] = useState<Snapshot | null>(null);
   const [receivedAt, setReceivedAt] = useState(() => Date.now());
   const [banner, setBanner] = useState("");
@@ -51,6 +53,7 @@ export function RoomApp({ code: rawCode }: { code: string }) {
     const stored = getStoredName();
     setName(stored);
     setDraftName(stored);
+    setAvatar(getStoredAvatar());
     setBooted(true);
   }, []);
 
@@ -103,7 +106,7 @@ export function RoomApp({ code: rawCode }: { code: string }) {
     let cancel = false;
     const tick = async () => {
       try {
-        const result = await syncRoom({ data: { code, playerId, name } });
+        const result = await syncRoom({ data: { code, playerId, name, avatar: avatar || undefined } });
         if (cancel) return;
         if (result.ok) {
           apply(result.snapshot);
@@ -127,7 +130,7 @@ export function RoomApp({ code: rawCode }: { code: string }) {
     };
     // apply uses refs; name/code/playerId are the poll identity.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [booted, valid, playerId, name, code]);
+  }, [booted, valid, playerId, name, avatar, code]);
 
   useEffect(() => {
     if (!banner) return;
@@ -253,6 +256,13 @@ export function RoomApp({ code: rawCode }: { code: string }) {
             maxLength={20}
             value={draftName}
             onChange={(event) => setDraftName(event.target.value)}
+          />
+          <AvatarPicker
+            value={avatar}
+            onChange={(next) => {
+              setAvatar(next);
+              storeAvatar(next);
+            }}
           />
           <Banner text={banner} />
           <Button type="submit" className="w-full">

@@ -59,7 +59,7 @@ export function ResultsScreen({
       </div>
 
       {finalRound && ranked.length >= 3 ? (
-        <Podium ranked={ranked} youId={snap.youId} />
+        <Podium ranked={ranked} players={snap.players} youId={snap.youId} />
       ) : (
         <ol className="space-y-2">
           {ranked.map((player) => {
@@ -71,7 +71,7 @@ export function ResultsScreen({
                 className={`flex items-center gap-3 rounded-2xl border-2 border-ink px-3 py-2 ${player.rank === 1 ? "raise bg-amber" : "raise-sm bg-cream"}`}
               >
                 <span className="w-8 font-display text-2xl">{player.rank}</span>
-                {source ? <Avatar name={player.name} color={source.color} host={source.isHost} /> : null}
+                {source ? <Avatar name={player.name} avatar={source.avatar} playerId={source.id} host={source.isHost} /> : null}
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">{player.name}</p>
                   <p className="text-sm">Esta ronda +{round}</p>
@@ -144,9 +144,11 @@ export function ResultsScreen({
 
 function Podium({
   ranked,
+  players,
   youId,
 }: {
   ranked: { id: string; name: string; score: number; rank: number }[];
+  players: Snapshot["players"];
   youId: string;
 }) {
   const [first, second, third] = ranked;
@@ -160,6 +162,7 @@ function Podium({
             className={`rounded-2xl border-2 border-ink px-2 py-3 ${player.rank === 1 ? "pop raise bg-amber" : "raise-sm bg-cream"}`}
           >
             <p className="font-display text-3xl">{player.rank}</p>
+            <PodiumAvatar player={player} source={players.find((item) => item.id === player.id)} />
             <p className="truncate font-semibold">{player.name}</p>
             <p className="font-display text-2xl">{player.score}</p>
             {player.id === youId ? <p className="text-sm">Tú</p> : null}
@@ -192,5 +195,25 @@ function Confetti() {
         />
       ))}
     </div>
+  );
+}
+
+function PodiumAvatar({
+  player,
+  source,
+}: {
+  player: { id: string; name: string; rank: number };
+  source: Snapshot["players"][number] | undefined;
+}) {
+  return (
+    <span className="my-1 flex justify-center">
+      <Avatar
+        name={player.name}
+        avatar={source?.avatar}
+        playerId={player.id}
+        host={source?.isHost}
+        size={player.rank === 1 ? "lg" : "md"}
+      />
+    </span>
   );
 }

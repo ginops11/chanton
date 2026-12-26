@@ -11,6 +11,7 @@ import {
   cleanExcluded,
   HARD_LETTERS,
 } from "./rules";
+import { isValidAvatarId, resolveAvatar } from "./avatars";
 import type { AwardView, EndMode, OverrideView, Phase, Result, Settings, Snapshot, Vote, VoteView } from "./types";
 import { NEED_NAME } from "./types";
 
@@ -132,11 +133,12 @@ async function loadSnapshot(sql: Sql, code: string, youId: string): Promise<Snap
     id: string;
     name: string;
     color_idx: number;
+    avatar: string | null;
     score: number;
     draft_seq: number;
     seen_ms: number;
   }>(
-    `select id, name, color_idx, score, draft_seq,
+    `select id, name, color_idx, avatar, score, draft_seq,
             (extract(epoch from last_seen) * 1000)::bigint as seen_ms
        from players
       where room_code = $1
@@ -237,6 +239,7 @@ async function loadSnapshot(sql: Sql, code: string, youId: string): Promise<Snap
       id: player.id,
       name: player.name,
       color: num(player.color_idx),
+      avatar: resolveAvatar(player.avatar, player.id).id,
       score: num(player.score),
       connected: serverNow - num(player.seen_ms) < STALE_SECS * 1000,
       isHost: player.id === room.host_id,
@@ -294,7 +297,7 @@ function normalizeSettings(input: Settings): { ok: true; settings: Settings } | 
   };
 }
 
-export async function createRoom(input: { playerId: string; name: string }): Promise<
+export async function createRoom(input: { playerId: string; name: string; avatar?: string }): Promise<
   { ok: true; code: string } | { ok: false; error: string }
 > {
   const name = cleanName(input.name);
@@ -315,14 +318,24 @@ export async function createRoom(input: { playerId: string; name: string }): Pro
     [code, input.playerId, categories, excluded],
   );
   await sql.query(
-    `insert into players (room_code, id, name, color_idx, score, draft_seq)
-     values ($1, $2, $3, 0, 0, 0)`,
-    [code, input.playerId, name],
+    `insert into players (room_code, id, name, color_idx, avatar, score, draft_seq)
+     values ($1, $2, $3, 0, $4, 0, 0)`,
+    [code, input.playerId, name, chosenAvatar(input.avatar)],
   );
   return { ok: true, code };
 }
 
-export async function syncRoom(input: { code: string; playerId: string; name?: string }): Promise<Result> {
+/** The avatar to store for a new player: the chosen one if valid, else null (fallback on read). */
+function chosenAvatar(value: unknown): string | null {
+  return isValidAvatarId(value) ? value : null;
+}
+
+export async function syncRoom(input: {
+  code: string;
+  playerId: string;
+  name?: string;
+  avatar?: string;
+}): Promise<Result> {
   const sql = await getSql();
   const room = await readRoom(sql, input.code);
   if (!room) return { ok: false, error: "Esa sala no existe o ya cerró." };
@@ -340,20 +353,29 @@ export async function syncRoom(input: { code: string; playerId: string; name?: s
     const count = num(countRows[0]?.n);
     if (count >= MAX_PLAYERS) return { ok: false, error: `La sala está llena (máximo ${MAX_PLAYERS}).` };
     await sql.query(
-      `insert into players (room_code, id, name, color_idx, score, draft_seq)
-       values ($1, $2, $3, $4, 0, 0)`,
-      [input.code, input.playerId, name, count % 8],
-    );
-  } else if (name) {
-    await sql.query(
-      `update players set last_seen = now(), name = $3 where room_code = $1 and id = $2`,
-      [input.code, input.playerId, name],
+      `insert into players (room_code, id, name, color_idx, avatar, score, draft_seq)
+       values ($1, $2, $3, $4, $5, 0, 0)`,
+      [input.code, input.playerId, name, count % 8, chosenAvatar(input.avatar)],
     );
   } else {
-    await sql.query(`update players set last_seen = now() where room_code = $1 and id = $2`, [
-      input.code,
-      input.playerId,
-    ]);
+    // Reconnect / reload: keep the avatar chosen when the player joined. Only a
+    // player without one yet (joined before avatars existed) takes a valid choice.
+    const avatar = chosenAvatar(input.avatar);
+    if (name) {
+      await sql.query(
+        `update players
+            set last_seen = now(), name = $3, avatar = coalesce(avatar, $4)
+          where room_code = $1 and id = $2`,
+        [input.code, input.playerId, name, avatar],
+      );
+    } else {
+      await sql.query(
+        `update players
+            set last_seen = now(), avatar = coalesce(avatar, $3)
+          where room_code = $1 and id = $2`,
+        [input.code, input.playerId, avatar],
+      );
+    }
   }
   await expireTimer(sql, input.code);
   // The organizer (host_id) is whoever created the room and never changes,

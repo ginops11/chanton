@@ -3,8 +3,15 @@ import { Hand, Timer, Users } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { createRoom } from "@/lib/game/api";
 import { unlockAudio } from "@/lib/game/audio";
-import { getPlayerId, getStoredName, storeName } from "@/lib/game/identity";
+import {
+  getPlayerId,
+  getStoredAvatar,
+  getStoredName,
+  storeAvatar,
+  storeName,
+} from "@/lib/game/identity";
 import { cleanName } from "@/lib/game/rules";
+import { AvatarPicker } from "./avatar-picker";
 import { Banner, Button, Field, Shell, Wordmark } from "./ui";
 
 function nickFrom(form: HTMLFormElement, fallback: string): string {
@@ -16,6 +23,7 @@ function nickFrom(form: HTMLFormElement, fallback: string): string {
 export function HomeScreen() {
   const navigate = useNavigate();
   const [name, setName] = useState("");
+  const [avatar, setAvatar] = useState("");
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
   const [pending, setPending] = useState<"create" | "join" | null>(null);
@@ -23,7 +31,13 @@ export function HomeScreen() {
 
   useEffect(() => {
     setName((current) => current || getStoredName());
+    setAvatar((current) => current || getStoredAvatar());
   }, []);
+
+  function chooseAvatar(next: string) {
+    setAvatar(next);
+    storeAvatar(next);
+  }
 
   async function createFrom(raw: string) {
     if (lock.current) return;
@@ -39,7 +53,9 @@ export function HomeScreen() {
     setName(cleaned);
     storeName(cleaned);
     try {
-      const result = await createRoom({ data: { playerId: getPlayerId(), name: cleaned } });
+      const result = await createRoom({
+        data: { playerId: getPlayerId(), name: cleaned, avatar: avatar || getStoredAvatar() },
+      });
       if (!result?.ok) {
         setError(result?.error || "No pude crear la sala. Intenta otra vez.");
         return;
@@ -122,6 +138,11 @@ export function HomeScreen() {
             placeholder="Como te dicen"
             value={name}
             onChange={(event) => setName(event.target.value)}
+          />
+          <AvatarPicker
+            value={avatar}
+            onChange={chooseAvatar}
+            label="Tu avatar (para crear o unirte)"
           />
           <Banner text={error} />
           <Button

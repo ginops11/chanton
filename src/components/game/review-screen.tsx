@@ -85,7 +85,7 @@ export function ReviewScreen({
               return (
                 <li key={player.id} className="rounded-2xl border-2 border-ink/15 p-3">
                   <div className="flex items-start gap-3">
-                    <Avatar name={player.name} color={player.color} host={player.isHost} />
+                    <Avatar name={player.name} avatar={player.avatar} playerId={player.id} host={player.isHost} />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold">{player.name}</p>
                       <p className="text-lg font-semibold wrap-break-word">{text || "—"}</p>
